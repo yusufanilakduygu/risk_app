@@ -1,0 +1,84 @@
+{% extends "risk_layout.html" %}
+
+{% block content %}
+<section class="risk-card risk-list-card">
+    <div class="risk-card-header">
+        <div>
+            <h1>Descriptions</h1>
+            <p>Page {{ page }} / {{ total_pages }} - {{ total_records }} records (max {{ page_size }} per page)</p>
+        </div>
+        <div class="risk-toolbar">
+            <form class="risk-search-form" method="get" action="{{ url_for('risk_bp.description_list') }}">
+                <input type="search" name="q" value="{{ search_text }}" placeholder="Search key/value...">
+                <button type="submit" class="risk-button risk-button-light">Search</button>
+            </form>
+            <a href="{{ url_for('risk_bp.description_list') }}" class="risk-icon-button" title="Refresh">&#8635;</a>
+            <a href="{{ url_for('risk_bp.description_new') }}" class="risk-icon-button risk-icon-button-primary" title="New Description">+</a>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="risk-alert">{{ error }}</div>
+    {% endif %}
+
+    <div class="risk-table-wrap">
+        <table class="risk-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Risk Name</th>
+                    <th>Assessment Description</th>
+                    <th>Notes</th>
+                    <th class="risk-actions-col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.risk_id }}</td>
+                        <td>
+                            <a class="risk-table-link" href="{{ url_for('risk_bp.description_edit', risk_id=row.risk_id) }}">
+                                {{ row.risk_name }}
+                            </a>
+                        </td>
+                        <td>{{ row.assessment_description }}</td>
+                        <td>{{ row.notes or "" }}</td>
+                        <td class="risk-actions-col">
+                            <form method="post" action="{{ url_for('risk_bp.description_delete', risk_id=row.risk_id) }}" onsubmit="return confirm('Delete this record?');">
+                                <input type="hidden" name="q" value="{{ search_text }}">
+                                <input type="hidden" name="page" value="{{ page }}">
+                                <button type="submit" class="risk-delete-button" title="Delete">&#128465;</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="risk-empty">No records found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="risk-list-footer">
+        <div>
+            Showing {{ start_record }}-{{ end_record }} of {{ total_records }} records
+        </div>
+        <div class="risk-pagination">
+            {% if page > 1 %}
+                <a href="{{ url_for('risk_bp.description_list', q=search_text, page=page - 1) }}">Previous</a>
+            {% endif %}
+
+            {% for page_no in range(1, total_pages + 1) %}
+                <a href="{{ url_for('risk_bp.description_list', q=search_text, page=page_no) }}" class="{% if page_no == page %}active{% endif %}">
+                    {{ page_no }}
+                </a>
+            {% endfor %}
+
+            {% if page < total_pages %}
+                <a href="{{ url_for('risk_bp.description_list', q=search_text, page=page + 1) }}">Next</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

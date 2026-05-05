@@ -1,0 +1,59 @@
+{% extends "risk_layout.html" %}
+
+{% block content %}
+<section class="risk-card risk-form-card">
+    <div class="risk-form-title">
+        <h1>{{ form_title }}</h1>
+    </div>
+
+    {% if errors %}
+        <div class="risk-alert">
+            {% for error in errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" action="{{ action_url }}" class="risk-form">
+        <div class="risk-field">
+            <label for="asset_name">Asset Name</label>
+            <input id="asset_name" name="asset_name" type="text" maxlength="200" value="{{ asset.asset_name }}" required>
+        </div>
+
+        <div class="risk-field">
+            <label for="datasource_name">Datasource Name</label>
+            <input id="datasource_name" name="datasource_name" type="text" maxlength="255" value="{{ asset.datasource_name }}" required>
+        </div>
+
+        <div class="risk-field">
+            <label for="risk_impact">Risk Impact</label>
+            <select id="risk_impact" name="risk_impact" required>
+                <option value="">Select</option>
+                {% for impact in risk_impacts %}
+                    <option value="{{ impact }}" {% if asset.risk_impact == impact %}selected{% endif %}>{{ impact }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="risk-field">
+            <label for="type">Type</label>
+            <select id="type" name="type" required>
+                <option value="">Select</option>
+                {% for asset_type in asset_types %}
+                    <option value="{{ asset_type }}" {% if asset.type == asset_type %}selected{% endif %}>{{ asset_type }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="risk-field">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" maxlength="2000" rows="5">{{ asset.notes or "" }}</textarea>
+        </div>
+
+        <div class="risk-form-actions">
+            <button type="submit" class="risk-button risk-button-primary">Save</button>
+            <a href="{{ url_for('risk_bp.assets_list') }}" class="risk-button risk-button-light">Back to List</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "risk_layout.html" %}
+
+{% block content %}
+<section class="risk-card risk-form-card">
+    <div class="risk-form-title">
+        <h1>{{ form_title }}</h1>
+    </div>
+
+    {% if errors %}
+        <div class="risk-alert">
+            {% for error in errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" action="{{ action_url }}" class="risk-form">
+        <div class="risk-field">
+            <label for="risk_name">Risk Name</label>
+            <input id="risk_name" name="risk_name" type="text" maxlength="200" value="{{ description.risk_name }}" required>
+        </div>
+
+        <div class="risk-field">
+            <label for="assessment_description">Assessment Description</label>
+            <input id="assessment_description" name="assessment_description" type="text" maxlength="255" value="{{ description.assessment_description }}" required>
+        </div>
+
+        <div class="risk-field">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" maxlength="2000" rows="5">{{ description.notes or "" }}</textarea>
+        </div>
+
+        <div class="risk-form-actions">
+            <button type="submit" class="risk-button risk-button-primary">Save</button>
+            <a href="{{ url_for('risk_bp.description_list') }}" class="risk-button risk-button-light">Back to List</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

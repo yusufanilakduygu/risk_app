@@ -1,0 +1,90 @@
+{% extends "risk_layout.html" %}
+
+{% block content %}
+<div class="risk-page-column">
+    <section class="risk-card risk-form-card">
+        <div class="risk-form-title">
+            <h1>Executions</h1>
+        </div>
+
+        {% if errors %}
+            <div class="risk-alert">
+                {% for error in errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="get" action="{{ url_for('risk_bp.executions_list') }}" class="risk-form">
+            <div class="risk-field">
+                <label for="risk_id">Risk Name</label>
+                <select id="risk_id" name="risk_id" required onchange="this.form.batch_id.value=''; this.form.submit();">
+                    <option value="">Select</option>
+                    {% for risk in risks %}
+                        <option value="{{ risk.risk_id }}" {% if selected_risk_id|string == risk.risk_id|string %}selected{% endif %}>
+                            {{ risk.risk_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="risk-field">
+                <label for="batch_id">Batch</label>
+                <select id="batch_id" name="batch_id" required onchange="this.form.submit();" {% if not selected_risk_id %}disabled{% endif %}>
+                    <option value="">Select</option>
+                    {% for batch in batches %}
+                        <option value="{{ batch.batch_id }}" {% if selected_batch_id|string == batch.batch_id|string %}selected{% endif %}>
+                            {{ batch.batch_label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </section>
+
+    {% if detail_rows %}
+        <section class="risk-card risk-list-card risk-result-card">
+            <div class="risk-card-header">
+                <div>
+                    <h1>Execution Details</h1>
+                    <p>Batch ID {{ selected_batch_id }}</p>
+                </div>
+                <a href="{{ url_for('risk_bp.executions_export', batch_id=selected_batch_id) }}" class="risk-button risk-button-primary">
+                    Export Excel
+                </a>
+            </div>
+
+            <div class="risk-table-wrap">
+                <table class="risk-table">
+                    <thead>
+                        <tr>
+                            <th>Risk Name</th>
+                            <th>Asset Name</th>
+                            <th>VA Execution Date</th>
+                            <th>Pass %</th>
+                            <th>Risk Score</th>
+                            <th>Risk Level</th>
+                            <th>Asset Adj Risk Score</th>
+                            <th>Asset Risk Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in detail_rows %}
+                            <tr>
+                                <td>{{ row.risk_name }}</td>
+                                <td>{{ row.asset_name }}</td>
+                                <td>{{ row.va_execution_date.strftime("%d-%m-%Y") if row.va_execution_date else "" }}</td>
+                                <td>{{ row.pass_pct }}</td>
+                                <td>{{ row.risk_score }}</td>
+                                <td>{{ row.risk_level }}</td>
+                                <td>{{ row.asset_adj_risk_score }}</td>
+                                <td>{{ row.asset_adj_risk_level }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

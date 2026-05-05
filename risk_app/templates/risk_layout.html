@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Odeabank Risk Management</title>
+    <link rel="stylesheet" href="{{ url_for('risk_bp.static', filename='risk_style.css') }}">
+</head>
+<body>
+    <div class="risk-shell">
+        <aside class="risk-sidebar">
+            <div class="risk-brand">
+                <div>Odeabank</div>
+                <div>Risk Management</div>
+            </div>
+            <nav class="risk-menu" aria-label="Risk menu">
+                <a href="{{ url_for('risk_bp.description_list') }}" class="risk-menu-item">Descriptions</a>
+                <a href="{{ url_for('risk_bp.assets_list') }}" class="risk-menu-item">Assets</a>
+                <a href="{{ url_for('risk_bp.exec_risk_home') }}" class="risk-menu-item">Exec Risk Ass</a>
+                <a href="{{ url_for('risk_bp.executions_list') }}" class="risk-menu-item">Executions</a>
+                <a href="#" class="risk-menu-item">Assessments</a>
+                <a href="#" class="risk-menu-item">Reports</a>
+            </nav>
+        </aside>
+        <main class="risk-main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

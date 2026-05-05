@@ -1,0 +1,113 @@
+{% extends "risk_layout.html" %}
+
+{% block content %}
+<div class="risk-page-column">
+    <section class="risk-card risk-form-card">
+        <div class="risk-form-title">
+            <h1>Exec Risk Ass</h1>
+        </div>
+
+        {% if errors %}
+            <div class="risk-alert">
+                {% for error in errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('risk_bp.exec_risk_home') }}" class="risk-form">
+            <div class="risk-field">
+                <label for="risk_id">Risk Name</label>
+                <select id="risk_id" name="risk_id" required onchange="this.form.method='get'; this.form.submit();">
+                    <option value="">Select</option>
+                    {% for risk in risks %}
+                        <option value="{{ risk.risk_id }}" {% if selected_risk_id|string == risk.risk_id|string %}selected{% endif %}>
+                            {{ risk.risk_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="risk-field">
+                <label for="run_date">Run Date</label>
+                <select id="run_date" name="run_date" required {% if not selected_risk_id %}disabled{% endif %}>
+                    <option value="">Select</option>
+                    {% for run_date in run_dates %}
+                        <option value="{{ run_date.value }}" {% if selected_run_date == run_date.value %}selected{% endif %}>
+                            {{ run_date.label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="risk-field">
+                <label for="batch_name">Batch Name</label>
+                <input id="batch_name" name="batch_name" type="text" maxlength="300" value="{{ batch_name }}">
+            </div>
+
+            <div class="risk-form-actions">
+                <button type="submit" class="risk-button risk-button-primary">Run Risk Assessment</button>
+            </div>
+        </form>
+    </section>
+
+    {% if assessment_result %}
+        <section class="risk-card risk-list-card risk-result-card">
+            <div class="risk-card-header">
+                <div>
+                    <h1>Assessment Result</h1>
+                    <p>
+                        {% if assessment_result.batch_id %}
+                            Batch ID {{ assessment_result.batch_id }}
+                        {% else %}
+                        Batch not started
+                    {% endif %}
+                    </p>
+                </div>
+                {% if assessment_result.success and assessment_result.batch_id %}
+                    <a href="{{ url_for('risk_bp.exec_risk_export', batch_id=assessment_result.batch_id) }}" class="risk-button risk-button-primary">
+                        Export Excel
+                    </a>
+                {% endif %}
+            </div>
+
+            {% if assessment_result.messages %}
+                <div class="{% if assessment_result.success %}risk-success{% else %}risk-alert{% endif %}">
+                    {% for message in assessment_result.messages %}
+                        <div>{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if assessment_result.executions %}
+                <div class="risk-table-wrap">
+                    <table class="risk-table">
+                        <thead>
+                            <tr>
+                                <th>Asset Name</th>
+                                <th>Pass %</th>
+                                <th>Risk Score</th>
+                                <th>Risk Level</th>
+                                <th>Asset Adj Score</th>
+                                <th>Asset Adj Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in assessment_result.executions %}
+                                <tr>
+                                    <td>{{ row.asset_name }}</td>
+                                    <td>{{ row.pass_pct }}</td>
+                                    <td>{{ row.risk_score }}</td>
+                                    <td>{{ row.risk_level }}</td>
+                                    <td>{{ row.asset_adj_risk_score }}</td>
+                                    <td>{{ row.asset_adj_risk_level }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+</div>
+{% endblock %}
